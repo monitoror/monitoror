@@ -36,7 +36,7 @@ type (
 
 var (
 	KeySplitterRegex  = regexp.MustCompile(`"[^"]*"|[^.]+`)
-	ArrayKeyPartRegex = regexp.MustCompile(`^\[(\d*)]$`)
+	ArrayKeyPartRegex = regexp.MustCompile(`^\[(\d*|-\d+)]$`)
 )
 
 func NewHTTPUsecase(repository api.Repository, store cache.Store, cacheExpiration int) api.Usecase {
@@ -205,10 +205,14 @@ func lookupKey(params models.FormattedParamsProvider, data interface{}) (bool, s
 		r := ArrayKeyPartRegex.FindStringSubmatch(keyPart)
 		if len(r) == 2 {
 			arrayIndex, _ := strconv.Atoi(r[1])
-			// Look if data type is array and check if index wasn't out of bounds
-			if array, ok := data.([]interface{}); ok && len(array) > arrayIndex && arrayIndex >= 0 {
-				data = array[arrayIndex]
-				continue
+			if array, ok := data.([]interface{}); ok {
+				if arrayIndex < 0 {
+					arrayIndex += len(array)
+				}
+				if arrayIndex >= 0 && arrayIndex < len(array) {
+					data = array[arrayIndex]
+					continue
+				}
 			}
 			// If array didn't match, test with map
 		}
