@@ -1725,7 +1725,9 @@ MO_MONITORABLE_HTTP_SSLVERIFY=true
         <dt><code>key</code> <code class="type">string</code> <span class="required">required</span></dt>
         <dd>
           Path to the key from which the value is get, following
-          <a href="https://stedolan.github.io/jq/manual/">a jq-like format</a>
+          <a href="https://stedolan.github.io/jq/manual/">a jq-like format</a>.
+          Negative array indices count from the end: <code>.results.[-1].title</code>
+          selects the title of the last result.
         </dd>
 
         <dt><code>statusCodeMin</code> <code class="type">number</code></dt>

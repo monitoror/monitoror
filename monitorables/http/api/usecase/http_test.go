@@ -96,6 +96,20 @@ func TestHtmlAll_WithoutErrors(t *testing.T) {
 			expectedStatus: coreModels.SuccessStatus, expectedLabel: "toto", expectedValueUnit: coreModels.RawUnit, expectedValueValues: []string{"value"},
 		},
 		{
+			body: `{"results": [{"title": "first"}, {"title": "last"}]}`,
+			usecaseFunc: func(usecase api.Usecase) (*coreModels.Tile, error) {
+				return usecase.HTTPFormatted(&models.HTTPFormattedParams{URL: "toto", Format: models.JSONFormat, Key: ".results.[-1].title"})
+			},
+			expectedStatus: coreModels.SuccessStatus, expectedLabel: "toto", expectedValueUnit: coreModels.RawUnit, expectedValueValues: []string{"last"},
+		},
+		{
+			body: `{"results": [{"title": "first"}, {"title": "last"}]}`,
+			usecaseFunc: func(usecase api.Usecase) (*coreModels.Tile, error) {
+				return usecase.HTTPFormatted(&models.HTTPFormattedParams{URL: "toto", Format: models.JSONFormat, Key: ".results.[-3].title"})
+			},
+			expectedStatus: coreModels.FailedStatus, expectedLabel: "toto", expectedMessage: `unable to lookup for key ".results.[-3].title"`,
+		},
+		{
 			// HTTP Json with long float
 			body: `{"key": 123456789 }`,
 			usecaseFunc: func(usecase api.Usecase) (*coreModels.Tile, error) {
@@ -154,6 +168,9 @@ func TestHtmlAll_WithoutErrors(t *testing.T) {
 			assert.Equal(t, testcase.expectedStatus, tile.Status)
 			assert.Equal(t, testcase.expectedLabel, tile.Label)
 			assert.Equal(t, testcase.expectedMessage, tile.Message)
+			if testcase.expectedValueValues != nil {
+				assert.NotNil(t, tile.Metrics)
+			}
 			if tile.Metrics != nil {
 				assert.Equal(t, testcase.expectedValueUnit, tile.Metrics.Unit)
 				assert.Equal(t, testcase.expectedValueValues, tile.Metrics.Values)
